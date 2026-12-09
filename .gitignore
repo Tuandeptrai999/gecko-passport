@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Local environment / secrets — never commit these
+.env
+.env.local
+
+# Poller history grows over time; only the sample is committed
+data/history.json
+data/*.log
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

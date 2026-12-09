@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gecko Passport — Your verified onchain reputation</title>
+<meta name="description" content="Paste any Solana wallet and get a verified onchain reputation passport, built from live CoinGecko data and the Solana public RPC. No API key required.">
+<style>
+  :root { --bg:#0b1f1a; --panel:#10291f; --panel2:#0e241b; --line:#1e4636; --text:#eafff3; --muted:#9dc8b4; --accent:#14f195; --accent2:#9945ff; --cyan:#00c2ff; --amber:#f5b942; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:radial-gradient(1000px 500px at 20% 0%, #123b2c 0%, var(--bg) 55%); color:var(--text); line-height:1.55; }
+  a { color:var(--cyan); }
+  header { max-width:1060px; margin:0 auto; padding:40px 20px 8px; }
+  h1 { font-size:42px; line-height:1.1; margin:0 0 8px; }
+  h1 .g { color:var(--accent); }
+  .sub { color:var(--muted); max-width:720px; margin:0 0 16px; font-size:17px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0; }
+  .chip { border:1px solid var(--line); background:#0d2a1f; border-radius:999px; padding:5px 11px; font-size:13px; color:var(--muted); }
+  main { max-width:1060px; margin:0 auto; padding:12px 20px 48px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin:18px 0; }
+  h2 { margin:0 0 12px; font-size:20px; }
+  h3 { margin:18px 0 8px; font-size:16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  input[type=text] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#07130e; color:var(--text); font:16px/1.4 ui-monospace,Menlo,monospace; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  button { cursor:pointer; border:0; border-radius:10px; padding:11px 18px; font-size:15px; font-weight:700; background:var(--accent); color:#04120b; }
+  button.secondary { background:transparent; color:var(--text); border:1px solid var(--line); }
+  button:disabled { opacity:.55; cursor:wait; }
+  .status { margin-top:12px; font-size:14px; color:var(--muted); }
+  .status.error { color:var(--red); }
+  .hidden { display:none !important; }
+  .score { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .score-num { font-size:56px; font-weight:900; color:var(--accent); line-height:1; }
+  .rank { font-size:18px; font-weight:700; }
+  .stamps { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; margin-top:12px; }
+  .stamp { border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--panel2); }
+  .stamp.earned { border-color:var(--accent); }
+  .stamp .t { font-weight:800; }
+  .stamp .p { font-size:13px; color:var(--accent); font-weight:700; }
+  .stamp .e { font-size:13px; color:var(--muted); margin-top:6px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:13px; word-break:break-all; }
+  .muted { color:var(--muted); font-size:14px; }
+  .note { font-size:13px; color:var(--muted); border-left:3px solid var(--amber); padding:8px 12px; background:#1a1505; border-radius:0 8px 8px 0; margin-top:14px; }
+  footer { max-width:1060px; margin:0 auto; padding:0 20px 32px; color:var(--muted); font-size:13px; }
+  @media (max-width:640px) { h1 { font-size:32px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🦎 Gecko <span class="g">Passport</span></h1>
+  <p class="sub">Your verified onchain reputation, stamped by real data. Paste any Solana wallet and get a passport — score, stamps, priced holdings and recent activity — built live from CoinGecko data and the Solana public RPC. No API key, no private key, no screenshots.</p>
+  <div class="chips">
+    <span class="chip">AI Agents track</span>
+    <span class="chip">CoinGecko × Superteam — Long Tail hackathon</span>
+    <span class="chip">Solana</span>
+    <span class="chip">Public APIs only</span>
+  </div>
+</header>
+
+<main>
+  <section aria-label="Issue a passport">
+    <h2>Issue a passport</h2>
+    <label for="wallet">Solana wallet address</label>
+    <input id="wallet" type="text" placeholder="e.g. 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVZRde1P" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <button id="issueBtn" type="button">Issue passport</button>
+      <button id="demoBtn" type="button" class="secondary">Try a live wallet</button>
+      <button id="copyBtn" type="button" class="secondary hidden">Copy passport summary</button>
+    </div>
+    <p id="status" class="status" role="status">Enter a wallet address, or try a live wallet discovered from a live trending pool.</p>
+    <p id="retryWrap" class="hidden"><button id="retryBtn" type="button" class="secondary">Retry</button></p>
+  </section>
+
+  <section id="passport" class="hidden" aria-label="Passport">
+    <h2>Passport — <span id="passportAddr" class="mono"></span></h2>
+    <div class="score">
+      <div><div class="score-num" id="scoreNum">–</div><div class="muted">Passport Score / 100</div></div>
+      <div><div class="rank" id="rank">–</div><div class="muted" id="scoreDetail">–</div></div>
+      <div><div class="rank" id="solBal">–</div><div class="muted">SOL balance</div></div>
+      <div><div class="rank" id="txCount">–</div><div class="muted">Transactions fetched</div></div>
+    </div>
+    <h3>Stamps</h3>
+    <div id="stamps" class="stamps"></div>
+    <h3>Holdings (priced live)</h3>
+    <div id="holdings"></div>
+    <h3>Recent activity</h3>
+    <div id="activity"></div>
+    <div class="note">No “profitable trader” stamp exists on purpose: wallet PnL is not available on the public tier, so this passport never claims a wallet is profitable. Every stamp above is proven only by data actually returned by the public APIs.</div>
+  </section>
+
+  <section aria-label="Live trending">
+    <h2>Live trending — Solana pools</h2>
+    <p class="muted">Top 10 trending Solana pools, fetched live from GeckoTerminal. <span id="trendUpdated"></span></p>
+    <div id="trending"><p class="muted">Loading trending pools…</p></div>
+  </section>
+
+  <section aria-label="Stamp catalogue">
+    <h2>Stamp catalogue — all 10 stamps</h2>
+    <div id="catalogue" class="stamps"></div>
+    <p class="muted">A stamp is awarded only when its rule is met by data actually returned by the APIs. Otherwise the passport shows exactly why it was missed.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Data by CoinGecko API (GeckoTerminal) · Solana public RPC · Verify any transaction on <a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a>. Built during the Long Tail hackathon, 1–15 Dec 2026. Never share a private key or seed phrase — this app never asks for one.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
