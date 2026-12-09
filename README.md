@@ -5,7 +5,7 @@
 
 **Track:** AI Agents · **Hackathon:** CoinGecko x Superteam — Long Tail: A CoinGecko API Hackathon on Solana
 **Build window:** 1–15 Dec 2026 · **Submission deadline:** 15 Dec 2026, 23:59 UTC · **Results:** 22 Dec 2026
-**Live demo:** https://tuandeptrai999.github.io/gecko-passport/
+**Live demo:** https://gecko-passport.vercel.app/ (also on GitHub Pages: https://tuandeptrai999.github.io/gecko-passport/)
 **X (campaign account):** [@ericgudboy](https://x.com/ericgudboy)
 
 ## What it does
@@ -28,7 +28,7 @@
 
 ### Try it live (no install, no API key)
 
-Open the live site: **https://tuandeptrai999.github.io/gecko-passport/**
+Open the live site: **https://gecko-passport.vercel.app/** (or https://tuandeptrai999.github.io/gecko-passport/ on GitHub Pages)
 
 ### Run it locally (no build step, no API key)
 
@@ -48,7 +48,7 @@ npm start
 
 ### Try a live wallet
 
-1. Open `https://tuandeptrai999.github.io/gecko-passport/` (or `http://localhost:8080` if you are running it locally).
+1. Open `https://gecko-passport.vercel.app/` (or `https://tuandeptrai999.github.io/gecko-passport/` on GitHub Pages, or `http://localhost:8080` if you are running it locally).
 2. Click **Try a live wallet**. The app fetches a live trending pool, reads one of its recent trades, and uses that trader's wallet address.
 3. Or paste any Solana address yourself (for example a wallet you own) and click **Issue passport**.
 4. Watch the passport fill in: score, stamps, holdings, activity, trending board.
@@ -159,7 +159,7 @@ gecko-passport/
 ## Submission checklist
 
 - [x] Public GitHub repo with this README, `env.example` (no real keys), and "How CoinGecko API is used" / "How Solana is used" sections
-- [x] Working demo: live at https://tuandeptrai999.github.io/gecko-passport/ (or `npm start` → `http://localhost:8080` locally), paste a wallet or use "Try a live wallet"
+- [x] Working demo: live at https://gecko-passport.vercel.app/ and https://tuandeptrai999.github.io/gecko-passport/ (or `npm start` → `http://localhost:8080` locally), paste a wallet or use "Try a live wallet"
 - [x] CoinGecko API is core to the product; Solana wallet/onchain data is core to the product
 - [x] Data attributed: "Data by CoinGecko API"
 - [ ] Demo video (under 3 minutes, viewable by anyone with the link) — record the "Try a live wallet" flow
