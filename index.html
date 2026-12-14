@@ -1065,13 +1065,14 @@
         var o = opts || {}; o.signal = ctrl.signal;
         return fetch(url, o).then(function (res) { clearTimeout(t); if (res.status === 429) throw new Error("Rate limited by the public API (HTTP 429). Wait about a minute, then try again."); if (!res.ok) throw new Error("Request failed (HTTP " + res.status + ") for " + url.split("?")[0]); return res.json(); }).catch(function (e) { clearTimeout(t); if (e.name === "AbortError") throw new Error("A data request timed out. The public RPC can be slow for very large wallets — try again, or try a smaller wallet."); throw e; });
       }
-      function rpc(method, params, timeoutMs) {
+      function rpc(method, params, timeoutMs, order) {
+        var list = order || RPCS;
         var body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params });
         var attempt = function (i) {
-          if (i >= RPCS.length) return Promise.reject(new Error("All public Solana RPC endpoints failed for " + method + ". Wait a minute, then try again."));
-          return fetchJSON(RPCS[i], { method: "POST", headers: { "Content-Type": "application/json" }, body: body }, timeoutMs).then(function (j) {
+          if (i >= list.length) return Promise.reject(new Error("All public Solana RPC endpoints failed for " + method + ". Wait a minute, then try again."));
+          return fetchJSON(list[i], { method: "POST", headers: { "Content-Type": "application/json" }, body: body }, timeoutMs).then(function (j) {
             if (j.error) throw new Error("Solana RPC error: " + (j.error.message || "unknown"));
-            if (i > 0) { var ok = RPCS.splice(i, 1)[0]; RPCS.unshift(ok); }
+            if (i > 0 && list === RPCS) { var ok = RPCS.splice(i, 1)[0]; RPCS.unshift(ok); }
             return j.result;
           }).catch(function () { return attempt(i + 1); });
         };
@@ -1189,8 +1190,8 @@
           return rpc("getSignaturesForAddress", [address, { limit: 1000 }], 30000);
         }).then(function (sigs) {
           data.sigs = sigs || []; setStep("history", "done"); setStep("holdings", "on");
-          var p1 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN_PROG }, { encoding: "jsonParsed" }], 30000).catch(function () { return null; });
-          var p2 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN2022_PROG }, { encoding: "jsonParsed" }], 30000).catch(function () { return null; });
+          var p1 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN_PROG }, { encoding: "jsonParsed" }], 20000, ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://public.rpc.solanavibestation.com"]).catch(function () { return null; });
+          var p2 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN2022_PROG }, { encoding: "jsonParsed" }], 20000, ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://public.rpc.solanavibestation.com"]).catch(function () { return null; });
           return Promise.all([p1, p2]);
         }).then(function (results) {
           var seen = {};
