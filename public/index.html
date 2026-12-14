@@ -1185,7 +1185,7 @@
         var data = { address: address, sol: null, sigs: [], holdings: [], holdingsOk: false, prices: {}, solPrice: null, portfolio: null };
         setStep("balance", "on");
         rpc("getBalance", [address], 20000).then(function (lamports) {
-          data.sol = lamports / 1e9; setStep("balance", "done"); setStep("history", "on");
+          var lam = (lamports && typeof lamports === "object") ? lamports.value : lamports; data.sol = (typeof lam === "number" && isFinite(lam)) ? lam / 1e9 : null; setStep("balance", "done"); setStep("history", "on");
           return rpc("getSignaturesForAddress", [address, { limit: 1000 }], 30000);
         }).then(function (sigs) {
           data.sigs = sigs || []; setStep("history", "done"); setStep("holdings", "on");
@@ -1252,7 +1252,7 @@
         lastPassportData = { data: d, now: now };
         $("ppRank").textContent = rank; $("ppAddr").textContent = d.address; $("ppScore").textContent = score;
         $("ppStampsCount").textContent = earnedCount + " / " + STAMP_META.length + " " + t.stampsWord;
-        $("stSol").textContent = d.sol != null ? d.sol.toLocaleString("en-US", { maximumFractionDigits: 4 }) + " SOL" : "—";
+        $("stSol").textContent = (d.sol != null && isFinite(d.sol)) ? d.sol.toLocaleString("en-US", { maximumFractionDigits: 4 }) + " SOL" : "—";
         $("stPortfolio").textContent = d.portfolio != null ? fmtUSD(d.portfolio) : t.notPriced;
         $("stTokens").textContent = d.holdingsOk ? String(d.holdings.length) : t.unavailable;
         $("stSuccess").textContent = evd._meta.successRate != null ? Math.round(evd._meta.successRate * 100) + "%" : "—";
