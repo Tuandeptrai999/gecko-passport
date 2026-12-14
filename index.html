@@ -1190,8 +1190,8 @@
           return rpc("getSignaturesForAddress", [address, { limit: 1000 }], 30000);
         }).then(function (sigs) {
           data.sigs = sigs || []; setStep("history", "done"); setStep("holdings", "on");
-          var p1 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN_PROG }, { encoding: "jsonParsed" }], 20000, ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://public.rpc.solanavibestation.com"]).catch(function () { return null; });
-          var p2 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN2022_PROG }, { encoding: "jsonParsed" }], 20000, ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://public.rpc.solanavibestation.com"]).catch(function () { return null; });
+          var p1 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN_PROG }, { encoding: "jsonParsed" }], 20000, ["/api/rpc", "https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://public.rpc.solanavibestation.com"]).catch(function () { return null; });
+          var p2 = rpc("getTokenAccountsByOwner", [address, { programId: TOKEN2022_PROG }, { encoding: "jsonParsed" }], 20000, ["/api/rpc", "https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://public.rpc.solanavibestation.com"]).catch(function () { return null; });
           return Promise.all([p1, p2]);
         }).then(function (results) {
           var seen = {};
